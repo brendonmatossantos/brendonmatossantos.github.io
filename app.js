@@ -1058,7 +1058,7 @@ function Viewer(root,reports,opts={}){
 
 function start(){
   if(!window.echarts){document.querySelectorAll('.cv').forEach(c=>c.innerHTML='<p class="err">Não foi possível carregar a biblioteca de gráficos. Recarregue a página.</p>');return}
-  Viewer(document.getElementById('dash'),[repA,repB,repM,repC]);
+  Viewer(document.getElementById('dash'),[repM,repB,repA,repC]);
   Viewer(document.getElementById('bookv'),[bookA,bookZ],{prev:document.getElementById('bprev'),next:document.getElementById('bnext'),count:document.getElementById('bcount')});
 }
 if(document.readyState==='complete')start();else window.addEventListener('load',start);
