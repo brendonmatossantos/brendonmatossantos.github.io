@@ -164,7 +164,7 @@ function pgCo(c,K){
        ...L.map(l=>({n:l.n,t:'line',y2:1,dash:1,mk:1,c:l.c,box:['#EFEFEF',l.c],lfs:10,d:D.map(d=>d[l.k])}))]}),{click:c.on('dia')})];
 }
 const repA={id:'a',name:'Daily · Food service',f:{},pages:[
- {n:'Volume SD',bg:'w',v:c=>pgVol(c,{T:'SERVICE DESK',nome:'Service Desk',H:A.hist.sd,inter:1,base:'CAPACIDADE SD'})},
+ {n:'Volume SD',bg:'w',v:c=>pgVol(c,{T:'SERVICE DESK',nome:'Service Desk',H:A.hist.sd,inter:1,base:'BASELINE SD'})},
  {n:'Backlog SD',bg:'w',v:c=>{
    const o=sdOpen(c),og=c.F(A.sd,'grupo').filter(r=>r.open),oc=c.F(A.sd,'cat').filter(r=>r.open),op=c.F(A.sd,'pend').filter(r=>r.open&&r.pend);
    const ST=['Em atendimento','Pendência do Solicitante'],SC=[C3.navy,C3.orange],cats=topN(cnt(oc,'cat'),10).map(x=>x[0]),P=['1ª Tentativa de Contato','2ª Tentativa de Contato'];
@@ -195,7 +195,7 @@ const repA={id:'a',name:'Daily · Food service',f:{},pages:[
     ch(526,409,752,310,'AGE DETALHADO MAIOR QUE 4 DIAS',bars({lb:1,cats:dd,xname:'novembro',af:10,lf:10,ymul:1.2,s:ST.map((s,i)=>({n:s,t:'line',area:1,mk:1,c:SC[i],lc:'#333',lfs:9.5,d:dd.map(d=>o4.filter(r=>r.sta===s&&String(r.day)===d).length)}))}),{ts:15})];
  }},
  {n:'Consolidado SD',bg:'w',v:c=>pgCo(c,{T:'SERVICE DESK',sd:1,D:A.sdd,pend:'Pendência do Solicitante',pk:'pend',trat:sum(A.hist.sd.inter.slice(-1))})},
- {n:'Volume Field',bg:'w',v:c=>pgVol(c,{T:'FIELD SERVICE',nome:'Field Service',H:A.hist.fs,base:'CAPACIDADE FIELD'})},
+ {n:'Volume Field',bg:'w',v:c=>pgVol(c,{T:'FIELD SERVICE',nome:'Field Service',H:A.hist.fs,base:'BASELINE FIELD'})},
  {n:'Backlog Field',bg:'w',v:c=>{
    const fs=c.F(A.fs),rm=c.F(A.fs,'marca'),rmo=c.F(A.fs,'motivo').filter(r=>r.motivo),rr=c.F(A.fs,'regiao');
    const M=topN(cnt(rmo,'motivo'),7).map(x=>x[0]),REG=['SP','Demais Regiões','ES & RJ'];
@@ -303,7 +303,7 @@ const repB={id:'b',name:'Daily · Rede de farmácias',f:{},pages:[
     ch(12,374,1250,336,'TOP 5 OCORRÊNCIAS DE CHAMADOS ABERTOS',bars({hz:1,lc:1,cats:top.map(r=>r.path),lw:420,af:10,lf:10.5,gap:'22%',s:[{n:'Abertos',stack:'a',c:C3.blue,d:top.map(r=>r.ab)},{n:'Solucionados',stack:'a',c:C3.navy,d:top.map(r=>r.so)}]}),{ts:20})];}},
  {n:'Volume Field',bg:'w',v:c=>{const H=B.hist.fs,m=B.hist.m;
    return[...hdB('VOLUME DE CHAMADOS FIELD SERVICE',{ty:0,th:61}),
-    {k:'chart',x:11,y:74,w:956,h:318,t:'Entrantes Últimos 6 Meses - Field Service',cls:'lc',o:lineO(m,[{n:'Abertos',d:H.ab,c:C3.blue},{n:'Capacidade planejada',d:m.map(()=>H.meta),c:'#F98501',dash:1}],{lo:.55})},
+    {k:'chart',x:11,y:74,w:956,h:318,t:'Entrantes Últimos 6 Meses - Field Service',cls:'lc',o:lineO(m,[{n:'Abertos',d:H.ab,c:C3.blue},{n:'Baseline',d:m.map(()=>H.meta),c:'#F98501',dash:1}],{lo:.55})},
     {k:'chart',x:11,y:406,w:956,h:296,t:'Encerrados Últimos 6 Meses - Field Service',cls:'lc',o:lineO(m,[{n:'Encerrados',d:H.enc,c:C3.blue}],{legend:false,lo:.55})},
     rk('Total de Entrantes',fmt(sum(H.ab)),986,188,285,140),rk('Total de Encerrados',fmt(sum(H.enc)),986,466,285,135)];}},
  {n:'SLA Field',bg:'w',v:c=>{
@@ -515,7 +515,9 @@ const donut=(ok,bad,txt,o={})=>{const tf=o.tf||13;return{animationDuration:350,t
 const slaC=(cats,v,s,col,o={})=>{const lo=Math.min(...s),hi=Math.max(...s);
   return bars({cats,af:o.af||11,lf:11,gap:o.gap||'45%',bw:o.bw||64,lw:o.lw,wrap:o.wrap,lc:1,ymul:o.ymul||2.1,y2min:lo-(o.k||3.1),y2max:hi+.42,
     s:[{n:'Chamados',c:col,d:v,noLeg:1},{n:'SLA',t:'line',y2:1,dash:1,mk:1,c:'#E81123',d:s,fmt:pc,lc:'#333',lp:'top',lfs:10.5}]})};
-const mc=(ic,t,v,vc,p,pcl,w,vol)=>`<div class="mc"><b><i>${ic}</i>${t}</b><span class="${vc}">${v}${p?pill(p,pcl):''}</span><s style="--w:${w}%"></s>${vol?'<small>-vol</small>':''}</div>`;
+const mc=(ic,t,v,un,cl,up,L)=>{const mx=Math.max(...L.map(x=>x[1]));return`<div class="mc"><b><i>${ic}</i>${t}</b><span class="${cl}">${v} <small>${un}</small>${up?`<em class="dr ${cl}">${up>0?'▲ alta':'▼ queda'}</em>`:''}</span>${L.map(([n,x,tx],i)=>`<div class="mr"><u>${n}</u><s class="${i?'':'an'}" style="--w:${(x/mx*100).toFixed(1)}%"></s><strong>${tx}</strong></div>`).join('')}</div>`};
+/* linha de meta ou baseline de ponta a ponta do gráfico */
+const refL=(s,y,txt,c,ty)=>{s.lineStyle={...s.lineStyle,opacity:0};s.markLine={silent:true,symbol:'none',animation:false,lineStyle:{color:c,width:2,type:ty||'solid'},label:{show:true,position:'end',distance:f(6),formatter:txt,color:'#222',fontWeight:'bold',fontSize:f(11)},data:[{yAxis:y}]}};
 const cmpP=(ic,t,sub,cards,note)=>`<div class="cph"><i>${ic}</i><div><b>${t}</b><span>${sub}</span></div></div><div class="mcs">${cards}</div>${note?`<p class="cpn">${note}</p>`:''}`;
 const daysOf=(y,m)=>{const n=new Date(y,m+1,0).getDate();return Array.from({length:n},(_,i)=>{const w=new Date(y,m,i+1).getDay();return{d:i+1,we:w===0||w===6}})};
 const spread=(days,total,wk,we,jit=.25)=>{const w=days.map(d=>(d.we?we:wk)*(1-jit+BR()*2*jit));const s=sum(w);const a=w.map(x=>Math.round(x*total/s));a[a.length-1]+=total-sum(a);return a};
@@ -644,18 +646,18 @@ const bookA={id:'k',name:'Rede de farmácias',cli:'Rede de farmácias',book:1,f:
    const so=[[5210,1490],[4980,1415],[sum(K.csd.map(d=>d.sol)),sum(DFD.Consolidado.map(d=>d.sol))]];
    const o1=bars({cats:m3,af:12,lf:10.5,gap:'30%',bw:46,s:[{n:'Service Desk',c:'#5B9BD5',d:sd,fmt:v=>pc(v)},{n:'Field Service',c:'#141C52',d:fs,fmt:v=>pc(v)},{n:'SLA - Geral',c:'#A5A5A5',d:g,fmt:v=>pc(v)},{n:'Meta',t:'line',c:'#86C06C',thin:1,noLeg:1,lab:false,sym:'none',d:m3.map(()=>.90)}]});
    Object.assign(o1.legend,{orient:'vertical',left:'right',top:'middle',icon:'rect'});o1.grid.right=f(150);
-   o1.series[3].markPoint={symbol:'rect',symbolSize:1,data:[{coord:[2,.90]}],label:{show:true,position:'right',offset:[f(38),0],formatter:'◀ Meta 90%',color:'#222',fontWeight:'bold',fontSize:f(11)}};
-   const o2=bars({cats:m3,af:12,lf:10.5,gap:'40%',bw:62,s:[{n:'Service Desk',c:'#1530F0',d:so.map(x=>x[0])},{n:'Field Service',c:'#141C52',d:so.map(x=>x[1])},{n:'Capacidade (Field Service)',t:'line',c:'#F08A3C',thin:1,lab:false,sym:'none',d:m3.map(()=>1500)}]});
+   refL(o1.series[3],.90,'Meta 90%','#4FA83D');
+   const o2=bars({cats:m3,af:12,lf:10.5,gap:'40%',bw:62,s:[{n:'Service Desk',c:'#1530F0',d:so.map(x=>x[0])},{n:'Field Service',c:'#141C52',d:so.map(x=>x[1])},{n:'Baseline (Field Service)',t:'line',c:'#F08A3C',thin:1,lab:false,sym:'none',d:m3.map(()=>1500)}]});
    Object.assign(o2.legend,{orient:'vertical',left:'right',top:0,icon:'rect'});o2.grid.right=f(180);o2.series[2].lineStyle.type=[6,4];
-   o2.series[2].markPoint={symbol:'rect',symbolSize:1,data:[{coord:[2,1500]}],label:{show:true,position:'right',offset:[f(44),0],formatter:'1500',color:'#333',fontSize:f(10)}};
+   refL(o2.series[2],1500,'1.500','#F08A3C',[6,4]);
    const dS=Math.round((sd[2]-sd[1])*100),dF=Math.round((fs[2]-fs[1])*100),vS=so[2][0]-so[1][0],vF=so[2][1]-so[1][1];
-   const sl=(ic,t,v)=>mc(ic,t,`${v>0?'+':''}${v}%`,v<0?'bd':'gd',v<0?'↓ queda':'↑ alta',v<0?'bd':'gd',v<0?30:60);
-   const vl=(ic,t,v)=>mc(ic,t,fmt(Math.abs(v)),'vb',v<0?'↓ queda':'↑ alta','gd',v<0?35:55,1);
+   const sg2=v=>(v>0?'+':v<0?'−':'')+fmt(Math.abs(v)),sl=(ic,t,v,x,y)=>mc(ic,t,sg2(v),'p.p.',v<0?'bd':v>0?'gd':'vb',v,[['Out',x,pc(x)],['Nov',y,pc(y)]]);
+   const vl=(ic,t,v,x,y)=>mc(ic,t,sg2(v),'chamados',v<0?'bd':v>0?'gd':'vb',v,[['Out',x,fmt(x)],['Nov',y,fmt(y)]]);
    return[bh('Performance de SLA'),
     sch(12,84,626,300,'SLA – Geral (Último Trimestre)',o1),sch(12,396,626,288,'Total de Chamados Solucionados',o2),
-    pnl(648,84,620,232,'',cmpP('%','Comparativo – SLA','Out/2026 x Nov/2026 (SLA)',sl('SD','SLA Service Desk',dS)+sl('FS','SLA Field Service',dF)),'cmpx'),
-    hx(646,316,622,70,'<p>A fila segue a <b>prioridade</b> e o <b>tempo em aberto</b> de cada chamado. Casos que param a loja passam na frente.</p>','pn cpb'),
-    pnl(650,396,618,288,'',cmpP('▤','Comparativo – Volume de chamados solucionados','Out/2026 x Nov/2026 (Chamados)',vl('SD','Chamados Service Desk',vS)+vl('FS','Chamados Field Service',vF)),'cmpx')];
+    pnl(648,84,620,232,'',cmpP('%','Comparativo – SLA','Out/2026 x Nov/2026 (SLA)',sl('SD','SLA Service Desk',dS,sd[1],sd[2])+sl('FS','SLA Field Service',dF,fs[1],fs[2])),'cmpx'),
+    hx(648,324,620,62,'<p>A fila segue a <b>prioridade</b> e o <b>tempo em aberto</b> de cada chamado. Casos que param a loja passam na frente.</p>','pn cpb'),
+    pnl(648,396,620,288,'',cmpP('▤','Comparativo – Volume de chamados solucionados','Out/2026 x Nov/2026 (Chamados)',vl('SD','Chamados Service Desk',vS,so[1][0],so[2][0])+vl('FS','Chamados Field Service',vF,so[1][1],so[2][1])),'cmpx')];
  }},
  {n:'Volume de chamados',v:c=>{const nf=DFD.Consolidado,ent=sum(nf.map(d=>d.ent)),sol=sum(nf.map(d=>d.sol));
    return[bh('Volume de Chamados – 2025/2026'),
@@ -789,16 +791,16 @@ const bookZ={id:'z',name:'Rede de food service',cli:'Rede de food service',book:
  {n:'Performance SLA e volume',v:c=>{const m=zs(c,'mes','Nov/26'),i=m==='Nov/26'?3:2,ix=[i-2,i-1,i],cats=ix.map(j=>ZM[j]);
    const o1=bars({cats,af:12,lf:10.5,gap:'35%',bw:50,s:[{n:'Service Desk',c:'#5B9BD5',d:ix.map(j=>ZK.sdS[j]),fmt:v=>pc(v)},{n:'Field Service',c:'#141C52',d:ix.map(j=>ZK.fsS[j]),fmt:v=>pc(v)},{n:'Meta',t:'line',noLeg:1,lab:false,sym:'none',thin:1,c:'#999',d:cats.map(()=>.85)}]});
    Object.assign(o1.legend,{orient:'vertical',left:'right',top:'middle',icon:'rect'});o1.grid.right=f(120);o1.series[2].lineStyle.type=[5,4];o1.yAxis.max=1.1;
-   o1.series[2].markPoint={symbol:'rect',symbolSize:1,data:[{coord:[2,.85]}],label:{show:true,position:'right',offset:[f(46),0],formatter:'85%',color:'#333',fontSize:f(10)}};
+   refL(o1.series[2],.85,'Meta 85%','#777',[5,4]);
    const o2=bars({cats,af:12,lf:9.5,gap:'22%',lb:1,lgf:11,s:[{n:'SD Entrantes',c:'#1530F0',d:ix.map(j=>ZK.sdE[j])},{n:'SD Solucionados',c:'#7FA7E6',d:ix.map(j=>ZK.sdO[j])},{n:'FS Entrantes',c:'#141C52',d:ix.map(j=>ZK.fsE[j])},{n:'FS Solucionados',c:'#8C96B8',d:ix.map(j=>ZK.fsO[j])}]});
    const p=ZM[i-1].slice(0,3),q=ZM[i].slice(0,3),cap=s=>s[0].toUpperCase()+s.slice(1);
-   const dS=Math.round((ZK.sdS[i]-ZK.sdS[i-1])*100),dF=Math.round((ZK.fsS[i]-ZK.fsS[i-1])*100),vS=ZK.sdE[i]-ZK.sdE[i-1],vF=ZK.fsE[i]-ZK.fsE[i-1];
-   const sl=(ic,t,v)=>mc(ic,t,`${v}%`,v<0?'bd':v>0?'gd':'vb',v<0?'↓ queda':v>0?'↑ alta':'',v<0?'bd':'gd',v<0?30:60);
-   const vl=(ic,t,v)=>mc(ic,t,fmt(Math.abs(v)),'vb',v<0?'↓ queda':'↑ alta',v<0?'gd':'bd',v<0?35:55,1);
+   const dS=Math.round((ZK.sdS[i]-ZK.sdS[i-1])*1000)/10,dF=Math.round((ZK.fsS[i]-ZK.fsS[i-1])*1000)/10,vS=ZK.sdE[i]-ZK.sdE[i-1],vF=ZK.fsE[i]-ZK.fsE[i-1];
+   const sg2=v=>(v>0?'+':v<0?'−':'')+fmt(Math.abs(v)),sl=(ic,t,v,L)=>mc(ic,t,(v>0?'+':v<0?'−':'')+dec(Math.abs(v)),'p.p.',v<0?'bd':v>0?'gd':'vb',v,[[cap(p),L[i-1],pc(L[i-1],1)],[cap(q),L[i],pc(L[i],1)]]);
+   const vl=(ic,t,v,L)=>mc(ic,t,sg2(v),'chamados',v<0?'gd':v>0?'bd':'vb',v,[[cap(p),L[i-1],fmt(L[i-1])],[cap(q),L[i],fmt(L[i])]]);
    return[bh(`PERFORMANCE DE SLA E VOLUME DE CHAMADOS | ${m.toUpperCase()}`),zb('mes',MS,'Nov/26'),
     sch(16,118,600,282,'SLA (últimos 3 meses)',o1),sch(16,410,600,282,'Entrantes x Solucionados: Service Desk / Field Service',o2),
-    pnl(630,118,634,282,'',cmpP('%','Comparativo – SLA',`${cap(p)}/2026 x ${cap(q)}/2026 (SLA)`,sl('SD','SLA Service Desk',dS)+sl('FS','SLA Field Service',dF),'A fila segue a <b>prioridade</b> e o <b>tempo em aberto</b> de cada chamado. Casos que param a loja passam na frente.')),
-    pnl(630,410,634,282,'',cmpP('▤','Comparativo – Volume de chamados',`${cap(p)}/2026 x ${cap(q)}/2026 (Chamados)`,vl('SD','Chamados Service Desk',vS)+vl('FS','Chamados Field Service',vF)))];}},
+    pnl(630,118,634,282,'',cmpP('%','Comparativo – SLA',`${cap(p)}/2026 x ${cap(q)}/2026 (SLA)`,sl('SD','SLA Service Desk',dS,ZK.sdS)+sl('FS','SLA Field Service',dF,ZK.fsS),'A fila segue a <b>prioridade</b> e o <b>tempo em aberto</b> de cada chamado. Casos que param a loja passam na frente.')),
+    pnl(630,410,634,282,'',cmpP('▤','Comparativo – Volume de chamados',`${cap(p)}/2026 x ${cap(q)}/2026 (Chamados)`,vl('SD','Chamados Service Desk',vS,ZK.sdE)+vl('FS','Chamados Field Service',vF,ZK.fsE)))];}},
  {n:'Resumo dos indicadores',v:c=>{
    const RS={SD:[['Chamados abertos',4870,4420,-1],['Solucionados',2950,2680,0],['Direcionados',1860,1790,0],['Chamados tratados',4810,4470,-1],['SLA geral (meta 85%)',.902,.881,1,1],['SLA Marca A',.915,.889,1,1],['SLA Marca B',.871,.862,1,1],['SLA Marca C',.895,.879,1,1],['Reabertura (meta 4%)',.041,.036,-1,1]],
      FS:[['Chamados abertos',1560,1430,-1],['Solucionados',1510,1495,1],['SLA geral (meta 85%)',.853,.897,1,1],['SLA Marca A',.862,.905,1,1],['SLA Marca B',.826,.872,1,1],['SLA Marca C',.838,.889,1,1],['Reabertura (meta 6%)',.061,.044,-1,1],['Chamados SP',720,655,-1],['Chamados RJ + demais',840,775,-1]]};

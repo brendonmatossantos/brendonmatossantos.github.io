@@ -391,6 +391,12 @@ nav .scroll a.on{color:#fff;background:#16263f;box-shadow:inset 0 -2px 0 var(--b
 .tl div{border-left:2px solid #1d3a5f;padding-left:18px;margin-left:4px;position:relative}
 .tl div::before{content:"";position:absolute;left:-7px;top:22px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--blue)}
 .tl div:first-child::before{background:var(--blue)}
+.mc>span small{position:static;font:600 calc(var(--u)*14)/1 var(--hd);color:inherit}
+.mc .dr{font:700 calc(var(--u)*14)/1 var(--hd);font-style:normal;border-radius:calc(var(--u)*6);padding:calc(var(--u)*5) calc(var(--u)*9);margin-left:auto;white-space:nowrap}.mc .dr.gd{background:#DFF5E6;color:#1B7A3A}.mc .dr.bd{background:#FDE4DC;color:#C62828}
+.mr{display:grid;grid-template-columns:calc(var(--u)*30) minmax(0,1fr) calc(var(--u)*50);align-items:center;gap:calc(var(--u)*8);font-size:calc(var(--u)*13)}.mr u{text-decoration:none;color:#667}.mr strong{text-align:right;color:#222}
+.mr s{display:block;height:calc(var(--u)*9)}.mr s.an{background:linear-gradient(90deg,#A9BCD8 var(--w),#E5E7EB var(--w))}
+.mc{background:#fff}.hx.cpb{border-radius:calc(var(--u)*8)}
+.cv.stk .mc>span{flex-wrap:wrap}.cv.stk .mc .dr{margin-left:0}
 /* monitor GLPI (tema escuro) */
 .cv.w:has(.mg){background:#0A0D14}.cv.stk:has(.mg){padding:0}
 .mg{inset:0;background:#0A0D14;color:#EEF2F8;font-family:'Segoe UI',sans-serif;padding:calc(var(--u)*12) calc(var(--u)*18) calc(var(--u)*14);display:flex;flex-direction:column;gap:calc(var(--u)*10);--din2:'Bahnschrift','DIN Alternate','Barlow Semi Condensed','Segoe UI',sans-serif}
@@ -591,9 +597,9 @@ ranking <span class="k">AS</span> (
   <small>Dashboards e books recriados para este portfólio com dados fictícios. Nenhuma informação de cliente é exibida.</small>
 </div></footer>
 
-<script src="data.js?v=5"></script>
+<script src="data.js?v=6"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 <script>
 (()=>{const L=[...document.querySelectorAll('nav .scroll a')],S=L.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
 const on=id=>L.forEach(a=>{const k=a.getAttribute('href')==='#'+id;a.classList.toggle('on',k);if(k)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});
