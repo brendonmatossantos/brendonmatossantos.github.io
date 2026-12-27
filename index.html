@@ -29,7 +29,7 @@ nav strong{font-family:var(--hd);font-size:22px;font-weight:700;white-space:nowr
 nav .scroll{display:flex;gap:4px;margin-left:auto}
 nav .scroll a{flex:none;text-decoration:none;color:var(--mute);padding:10px 12px;border-radius:8px;font-size:15px;min-height:44px;display:flex;align-items:center}
 nav .scroll a:hover{color:var(--ink);background:var(--bg2)}
-@media(max-width:760px){nav strong{display:none}nav .scroll{margin-left:0}}
+@media(max-width:920px){nav strong{display:none}nav .scroll{margin-left:0}}
 
 /* topo */
 .hero{padding-bottom:20px}
@@ -362,6 +362,8 @@ footer small{display:block;margin-top:28px;opacity:.85;font-size:13px}
 /* v2: topo, seções numeradas, menu ativo, projetos */
 .hero{padding-bottom:clamp(28px,4vw,56px);background:radial-gradient(1200px 400px at 15% -10%,rgba(17,141,255,.16),transparent 70%)}
 .hero .ph{width:clamp(96px,12vw,140px)}
+@media(min-width:601px){.hero h1{white-space:nowrap;font-size:min(6vw,52px)}.hero h1 span{white-space:normal}}
+@media(min-width:821px){.hero h1{font-size:clamp(30px,3.9vw,52px)}}
 .deliv{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px;max-width:60ch}
 .deliv li{display:flex;align-items:baseline;gap:12px;color:#cdd5e1;font-size:16.5px}
 .deliv b{flex:none;min-width:74px;font:600 13px/1.9 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#6fb9ff;background:#0f2036;border:1px solid #1d3a5f;border-radius:6px;padding:0 10px;text-align:center}
