@@ -295,12 +295,8 @@ const repB={id:'b',name:'Daily · Rede de farmácias',f:{},pages:[
     ch(0,435,515,284,'AGING MAIOR QUE 12H',bars({total:1,lb:1,cats:B.AD,af:10.5,lf:10,gap:'26%',s:ST.map((s,i)=>({n:s,stack:'a',c:SC[i],d:by(r12.filter(x=>x.sta===s),B.AD,'ageD',x=>x.length)}))}),{ts:15}),
     ln(515,447,1,245),
     ch(521,435,758,284,'AGING DETALHADO MAIOR QUE 4 DIAS',bars({lb:1,cats:dd,xname:'novembro',af:10.5,lf:10,ymul:1.25,s:ST.map((s,i)=>({n:s,t:'line',area:1,mk:1,c:SC[i],lc:'#333',lfs:9.5,d:dd.map(d=>r4.filter(x=>x.sta===s&&String(x.dd)===d).length)}))}),{ts:15})];}},
- {n:'Chamados por sistema',bg:'w',v:c=>{
-   const s=c.sel('sis')||B.SIS[0],rows=B.oc.filter(r=>r.sis===s),top=[...rows].sort((a,b)=>b.ab-a.ab).slice(0,5),ab=sum(rows.map(r=>r.ab)),so=sum(rows.map(r=>r.so));
-   return[{k:'title',x:288,y:24,w:705,h:80,text:`CHAMADOS ${s.toUpperCase()} - SD`},
-    {k:'btns',x:990,y:100,w:284,h:200,dim:'sis',opts:B.SIS,col:1,cls:'sm',def:B.SIS[0]},
-    ch(288,106,705,259,'',bars({cats:[''],lc:1,gap:'0%',bw:78,lf:10.5,af:10,s:[{n:'Abertos',c:C3.blue,d:[ab]},{n:'Solucionados',c:C3.navy,d:[so]}]})),
-    ch(12,374,1250,336,'TOP 5 OCORRÊNCIAS DE CHAMADOS ABERTOS',bars({hz:1,lc:1,cats:top.map(r=>r.path),lw:420,af:10,lf:10.5,gap:'22%',s:[{n:'Abertos',stack:'a',c:C3.blue,d:top.map(r=>r.ab)},{n:'Solucionados',stack:'a',c:C3.navy,d:top.map(r=>r.so)}]}),{ts:20})];}},
+ {n:'Top 5 categorias',bg:'w',v:c=>top5P(c,T5D,'t5',hdB('TOP 5 CATEGORIAS E DIRECIONADOS'))},
+ {n:'Reincidência de reabertura',bg:'w',v:c=>reinP(REIN_D,hdB('REINCIDÊNCIA DE REABERTURA'))},
  {n:'Volume Field',bg:'w',v:c=>{const H=B.hist.fs,m=B.hist.m;
    return[...hdB('VOLUME DE CHAMADOS FIELD SERVICE',{ty:0,th:61}),
     {k:'chart',x:11,y:74,w:956,h:318,t:'Entrantes Últimos 6 Meses - Field Service',cls:'lc',o:lineO(m,[{n:'Abertos',d:H.ab,c:C3.blue},{n:'Baseline',d:m.map(()=>H.meta),c:'#F98501',dash:1}],{lo:.55})},
@@ -622,6 +618,31 @@ const tipoAt=(D,t)=>{
     hx(30,330,600,176,tb(D.ti,'Top 5 categorias (incidente)','')),hx(650,330,600,176,tb(D.tr,'Top 5 categorias (requisição)','')),
     hx(30,510,600,176,tb(D.vi,'Top 5 categorias com SLA violado (incidente)','rd')),hx(650,510,600,176,D.vr?tb(D.vr,'Top 5 categorias com SLA violado (requisição)','rd'):D.note,D.vr?'':'tx c')];};
 
+/* páginas usadas na daily e no book: mesma conta, períodos diferentes (dados fictícios) */
+const top5P=(c,TT,dim,head)=>{const k=zs(c,dim,'PDV'),D=TT[k],ab=D.ab,pr=D.p.map(p=>Math.round(ab*p));
+   const o=bars({hz:1,cats:D.sc.map(x=>x[0]),af:12,lf:11,lw:S===.78?140:230,gap:'30%',minLab:.012,s:[{n:'Abertos',stack:'a',c:'#5B9BF0',d:D.sc.map(x=>x[1])},{n:'Solucionados',stack:'a',c:'#1838E0',d:D.sc.map(x=>x[2])}]});
+   const cel=S===.78;Object.assign(o.legend,cel?{left:'center',top:'bottom',icon:'rect'}:{orient:'vertical',left:'right',top:'bottom',icon:'rect'});o.grid.right=f(cel?14:120);o.grid.top=f(6);if(cel)o.grid.bottom=f(34);
+   const SC=[['Resolvidos no SD','#1838E0'],['Encerrados fora do SD','#E8833A'],['Ainda em aberto','#C9CDD3']];
+   return[...head,{...zb(dim,Object.keys(TT),'PDV',560,86,662),cls:'sm nw rt'},
+    pnl(64,138,562,250,'',`<small>Chamados abertos – ${k}</small><b class="big">${fmt(ab)}</b><div class="sb">${pr.map((v,i)=>`<i style="flex:${v};background:${SC[i][1]}">${i<2&&D.p[i]>.08?pc(D.p[i],1):''}</i>`).join('')}</div><div class="lr">${pr.map((v,i)=>`<div><span style="--c:${SC[i][1]}">${SC[i][0]}</span><b>${fmt(v)}</b></div>`).join('')}</div>`),
+    pnl(654,138,568,250,'',`<small>Direcionados: saíram do SD para outras filas</small><b class="big">${fmt(D.out)}</b>${blist(D.sa.map(([n,v])=>[n,`${v} · ${pc(v/D.out)}`,v/D.out]),'#E8833A','t5')}`),
+    sch(64,400,1158,288,k.toUpperCase(),o,{cls:'ct'})];};
+const reinP=(R,head)=>{const kc2=(x,w,t,v,s,cls='')=>pnl(x,156,w,132,'',`<small>${t}</small><b>${v}</b><span>${s}</span>`,'rk '+cls);
+   const {P,T}=R,mx=T[0][1];
+   return[...head,kc2(86,262,'Chamados reabertos 3+ vezes',R.k[0],R.k[1]),kc2(368,262,'Reaberturas acumuladas',R.k[2],R.k[3]),
+    pnl(650,156,262,132,'',`<small>Por nº de reaberturas</small><div class="sb">${[[R.q[0],'#1838E0'],[R.q[1],'#E8833A'],[R.q[2],'#C9CDD3']].map(([v,c2])=>`<i style="flex:${v};background:${c2}">${v}</i>`).join('')}</div><div class="lgd"><span style="--c:#1838E0">3x</span><span style="--c:#E8833A">4x</span><span style="--c:#C9CDD3">5 a 7x</span></div>`,'rk'),
+    kc2(932,262,'Maior ofensor','PDV',R.k[4],'or'),
+    pnl(86,312,496,370,'POR SISTEMA / EQUIPAMENTO',blist(P,'#E8833A'),'up'),
+    pnl(604,312,590,370,'TOP 5 CATEGORIAS',blist(T.map(([n,r,ch])=>[n,`${r} reab. · ${ch} chamado${ch>1?'s':''}`,r/mx]),'#1838E0'),'up')];};
+const REIN_B={k:['34','4,8% dos reabertos','121','média de 3,6 por chamado','13 chamados (38%)'],q:[22,8,4],
+  P:[['PDV','13 · 38%',.38],['Impressora térmica','7 · 21%',.21],['Balcão','5 · 15%',.15],['Impressora multifuncional','4 · 12%',.12],['Retire na loja','2 · 6%',.06],['Outros 3 itens','3 · 9%',.09,'#A6AEBB']],T:[['PDV › Lentidão na aplicação',17,5],['Impressora térmica › Não imprime',14,4],['PDV › Mensagem de erro',13,4],['Balcão › Cupom de desconto não imprime',10,3],['Impressora multifuncional › Não digitaliza',7,2]]};
+const REIN_D={k:['21','4,3% dos reabertos','73','média de 3,5 por chamado','8 chamados (38%)'],q:[14,5,2],
+  P:[['PDV','8 · 38%',.38],['Impressora térmica','5 · 24%',.24],['Balcão','3 · 14%',.14],['Impressora multifuncional','2 · 10%',.10],['Retire na loja','1 · 5%',.05],['Outros 2 itens','2 · 10%',.10,'#A6AEBB']],
+  T:[['PDV › Lentidão na aplicação',10,3],['Impressora térmica › Não imprime',9,3],['PDV › Mensagem de erro',7,2],['Balcão › Cupom de desconto não imprime',6,2],['Impressora multifuncional › Não digitaliza',4,1]]};
+/* daily: o mesmo Top 5, só até o dia 18 */
+const T5D=Object.fromEntries(Object.entries(T5).map(([k,D],i)=>{const q=[.58,.61,.57,.6,.62][i],ab=Math.round(D.ab*q),sa=D.sa.map(([n,v],j)=>[n,Math.max(1,Math.round(v*(q+[.02,-.03,.01,0][j])))]),out=sum(sa.map(x=>x[1])),pa=Math.round(ab*D.p[2]*1.4);
+  return[k,{ab,out,p:[(ab-out)/ab,(out-Math.min(pa,out-1))/ab,Math.min(pa,out-1)/ab],sa,sc:D.sc.map(([n,x,y],j)=>[n,Math.round(x*(q+(j%2?.02:-.02))),Math.round(y*(q-.03))])}]}));
+
 /* ===== Book 1 · rede de farmácias (book mensal nov/26) ===== */
 const bookA={id:'k',name:'Rede de farmácias',cli:'Rede de farmácias',book:1,f:{},pages:[
  {n:'Performance SLA',v:c=>{
@@ -706,14 +727,7 @@ const bookA={id:'k',name:'Rede de farmácias',cli:'Rede de farmácias',book:1,f:
    tr:[['Sistemas › PDV › Cadastro',448],['Sistemas › PDV › Reset de senha de usuário',141],['Sistemas › PDV › Usuário bloqueado',96],['Sistemas › PDV › Alteração de usuário',62],['Sistemas › Reset de senha de rede',37]],
    vi:[['Sistemas › PDV › Mensagem de erro',52],['Sistemas › PDV › Lentidão na aplicação',31],['Sistemas › Balcão › Cupom de desconto não imprime',24],['Hardware › Impressora térmica › Não imprime',17],['Sistemas › Balcão › Busca de produtos',12]],
    vr:[['Sistemas › PDV › Cadastro',14],['Sistemas › PDV › Usuário bloqueado',6],['Sistemas › PDV › Reset de senha de usuário',5],['Acessos › Pasta de rede',3],['Acessos › VPN',2]]},'TIPO DE ATENDIMENTO')},
- {n:'Reincidência de reabertura',v:c=>{const kc2=(x,w,t,v,s,cls='')=>pnl(x,156,w,132,'',`<small>${t}</small><b>${v}</b><span>${s}</span>`,'rk '+cls);
-   const P=[['PDV','13 · 38%',.38],['Impressora térmica','7 · 21%',.21],['Balcão','5 · 15%',.15],['Impressora multifuncional','4 · 12%',.12],['Retire na loja','2 · 6%',.06],['Outros 3 itens','3 · 9%',.09,'#A6AEBB']];
-   const T=[['PDV › Lentidão na aplicação',17,5],['Impressora térmica › Não imprime',14,4],['PDV › Mensagem de erro',13,4],['Balcão › Cupom de desconto não imprime',10,3],['Impressora multifuncional › Não digitaliza',7,2]];
-   return[bh(''),hx(86,80,1108,58,'REINCIDÊNCIA DE REABERTURA','bigt'),kc2(86,262,'Chamados reabertos 3+ vezes','34','4,8% dos reabertos'),kc2(368,262,'Reaberturas acumuladas','121','média de 3,6 por chamado'),
-    pnl(650,156,262,132,'',`<small>Por nº de reaberturas</small><div class="sb">${[[22,'#1838E0'],[8,'#E8833A'],[4,'#C9CDD3']].map(([v,c2])=>`<i style="flex:${v};background:${c2}">${v}</i>`).join('')}</div><div class="lgd"><span style="--c:#1838E0">3x</span><span style="--c:#E8833A">4x</span><span style="--c:#C9CDD3">5 a 7x</span></div>`,'rk'),
-    kc2(932,262,'Maior ofensor','PDV','13 chamados (38%)','or'),
-    pnl(86,312,496,370,'POR SISTEMA / EQUIPAMENTO',blist(P,'#E8833A'),'up'),
-    pnl(604,312,590,370,'TOP 5 CATEGORIAS',blist(T.map(([n,r,ch])=>[n,`${r} reab. · ${ch} chamados`,r/17]),'#1838E0'),'up')];}},
+ {n:'Reincidência de reabertura',v:c=>reinP(REIN_B,[bh(''),hx(86,80,1108,58,'REINCIDÊNCIA DE REABERTURA','bigt')])},
  {n:'Service Desk / URA',v:c=>{
    const o=bars({cats:['Set','Out','Nov'],af:12,lf:11,gap:'30%',bw:60,lb:1,s:[{n:'Ligações realizadas',c:'#5B9BD5',d:[940,1015,885]},{n:'Ligações atendidas',c:'#1530F0',d:[1620,1745,1690]},{n:'Ligações abandonadas',c:'#111',d:[104,88,97]}]});
    const up='<span class="vr bd">▲</span>',dn='<span class="vr gd">▼</span>';
@@ -728,14 +742,7 @@ const bookA={id:'k',name:'Rede de farmácias',cli:'Rede de farmácias',book:1,f:
   return[bh('URA / PESQUISA DE SATISFAÇÃO'),sch(16,86,610,300,'Novembro',sv('Nov',[9,4,52,188])),
     pnl(638,86,626,300,'Resultado da pesquisa',htab(['Número','Data da avaliação','Nota','Resultado do retorno'],N.slice(0,9).map(r=>[r[0],r[1],'1',r[2]]),{cls:'c gr sm'})),
     sch(16,396,610,300,'Outubro',sv('Out',[11,5,38,164])),sch(638,396,626,300,'Setembro',sv('Set',[7,6,44,139]))];}},
- {n:'Top 5 categorias',v:c=>{const k=zs(c,'sis','PDV'),D=T5[k],ab=D.ab,pr=D.p.map(p=>Math.round(ab*p));
-   const o=bars({hz:1,cats:D.sc.map(x=>x[0]),af:12,lf:11,lw:230,gap:'30%',minLab:.012,s:[{n:'Abertos',stack:'a',c:'#5B9BF0',d:D.sc.map(x=>x[1])},{n:'Solucionados',stack:'a',c:'#1838E0',d:D.sc.map(x=>x[2])}]});
-   Object.assign(o.legend,{orient:'vertical',left:'right',top:'bottom',icon:'rect'});o.grid.right=f(120);o.grid.top=f(6);
-   const SC=[['Resolvidos no SD','#1838E0'],['Encerrados fora do SD','#E8833A'],['Ainda em aberto','#C9CDD3']];
-   return[bh(''),hx(64,76,1158,50,'TOP 5 CATEGORIAS','bigt'),{...zb('sis',Object.keys(T5),'PDV',560,86,662),cls:'sm nw rt'},
-    pnl(64,138,562,250,'',`<small>Chamados abertos – ${k}</small><b class="big">${fmt(ab)}</b><div class="sb">${pr.map((v,i)=>`<i style="flex:${v};background:${SC[i][1]}">${i<2&&D.p[i]>.08?pc(D.p[i],1):''}</i>`).join('')}</div><div class="lr">${pr.map((v,i)=>`<div><span style="--c:${SC[i][1]}">${SC[i][0]}</span><b>${fmt(v)}</b></div>`).join('')}</div>`),
-    pnl(654,138,568,250,'',`<small>Saíram do SD (encerrados + em aberto)</small><b class="big">${fmt(D.out)}</b>${blist(D.sa.map(([n,v])=>[n,`${v} · ${pc(v/D.out)}`,v/D.out]),'#E8833A','t5')}`),
-    sch(64,400,1158,288,k.toUpperCase(),o,{cls:'ct'})];}},
+ {n:'Top 5 categorias',v:c=>top5P(c,T5,'sis',[bh(''),hx(64,76,1158,50,'TOP 5 CATEGORIAS','bigt')])},
  {n:'Chamados Field',v:c=>{const g=zs(c,'reg','Consolidado'),D=DFD[g],[sla,dl]=DSLA[g];
    const te=sum(D.map(d=>d.ent)),ts=sum(D.map(d=>d.sol)),all=D.flatMap(d=>[d.cli,d.eng]),lo=Math.min(...all),hi=Math.max(...all),r=Math.max(hi-lo,10);
    const o=wkLab(bars({cats:D.map(d=>d.l),gap:'22%',af:11,lf:9.5,lgf:13,lb:1,xname:'Novembro',ymul:2.3,y2min:lo-r*1.25,y2max:hi+r*.28,s:[
@@ -957,11 +964,6 @@ const repM={id:'m',name:'Monitor GLPI',f:{},pages:[
    return mgP(720,mgS('HOJE · 18/11','Só o que aconteceu em 18/11/2026, da meia-noite até as 14:20',mgC.lj)+
     `<div class="mg6">${mgK('ENTRARAM HOJE',171,'todos da busca',mgC.az)}${mgK('SOLUCIONADOS HOJE',MG.hoje,`${A.length} analistas`,mgC.az)}${mgK('DENTRO DO SLA',MG.hoje-MG.fora,'dos solucionados hoje',mgC.vd)}${mgK('FORA DO SLA',MG.fora,'dos solucionados hoje',mgC.vm)}${mgK('SLA DE HOJE',pc(sla,1),'meta 90%',mgC.vd)}${mgK('AINDA VENCEM HOJE',vh,'abertos, até 23:59',mgC.lj)}</div>`+
     `<div class="mg3">${mgB('Solucionados hoje por analista',mgBar(A.map(a=>[a.n,a.t]),mgC.az))}${mgB('Tempo sem fechar chamado (h:min)',mgBar(A.map(a=>[a.n,a.pa]),mgC.lj,MG.hm))}${mgB('Solucionados hoje por hora',mgCol(MG.HR.map((h,i)=>[`${String(h).padStart(2,'0')}h`,sum(A.map(a=>a.h[i]))]),mgC.az))}</div>`);}},
- {n:'Novembro',bg:'w',v:c=>{const g=v=>v>=.9?mgC.az:mgC.lj,f1=v=>pc(v,1);
-   return mgP(720,mgS('NOVEMBRO · 01 A 18/11','Acumulado do mês. Solucionados contam pela data de solução.',mgC.vd)+
-    `<div class="mg6">${mgK('ENTRARAM NO MÊS',fmt(MG.mes+133),'todos da busca',mgC.az)}${mgK('SOLUCIONADOS NO MÊS',fmt(MG.mes),'SD e SD-1.5',mgC.az)}${mgK('DENTRO DO SLA',fmt(MG.mes-MG.foraM),'dos solucionados no mês',mgC.vd)}${mgK('FORA DO SLA',fmt(MG.foraM),'dos solucionados no mês',mgC.vm)}${mgK('SLA DO MÊS',f1((MG.mes-MG.foraM)/MG.mes),'meta 90%',mgC.vd)}${mgK('MÉDIA POR DIA',fmt(Math.round(MG.mes/18)),'solucionados por dia',mgC.az)}</div>`+
-    `<div class="mg2">${mgB('SLA por grupo (azul = na meta de 90%)',mgBar([['SD',.951],['SD-1.5',.918]],g,f1,1))}${mgB('SLA por prioridade (azul = na meta de 90%)',mgBar([['Crítica',.884],['Alta',.907],['Média',.943],['Baixa',.962]],g,f1,1))}</div>`+
-    mgB('Solucionados por dia do mês',mgCol(MG.dias,mgC.az),'w'));}},
  {n:'Vão vencer',bg:'w',H:960,v:()=>{const L=MG.rows.filter(r=>r.m>0&&r.sit!=='Pendentes').sort((a,b)=>a.m-b.m);
    return mgL('VÃO VENCER',`${L.length} chamados com o prazo correndo. Os 24 mais urgentes, do que vence antes para o que vence depois.`,mgC.lj,['Alerta','Chamado','Vence em','Prazo','Aberto em','Prioridade','Grupo','Loja','Categoria','Técnico','Tipo'],
     L.slice(0,24).map(r=>[r.m<=120?'<em class="lj">URGENTE</em>':'<em class="am">ATENÇÃO</em>',`<u>${r.id}</u>`,`<b>${MG.tp(r.m)}</b>`,MG.dt(r.m),r.ab,r.prio,r.gr,r.loja,`${r.cat} › ${r.sub}`,r.tec,r.tipo]));}},
