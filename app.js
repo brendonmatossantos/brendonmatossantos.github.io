@@ -926,7 +926,13 @@ const MG=(()=>{let s=39071;const R=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^
   const hoje=sum(AN.map(a=>a.t)),fora=Math.round(hoje*.055);
   const dias=Array.from({length:18},(_,i)=>{const w=new Date(2026,10,i+1).getDay();return[String(i+1),i===17?hoje:w===0||w===6?ri(68,104):ri(214,292)]}),mes=sum(dias.map(d=>d[1])),foraM=Math.round(mes*.061);
   const tp=m=>{m=Math.abs(m);return m>=1440?`${Math.floor(m/1440)}d ${Math.floor(m%1440/60)}h`:m>=60?`${Math.floor(m/60)}h ${p2(m%60)}min`:`${m} min`};
-  return{rows,FX,VQ,CT,HR,AN,hoje,fora,dias,mes,foraM,tp,dt};})();
+  const MO=['Aguardando peça','Aguardando retorno da loja','Aguardando fornecedor','Visita agendada'],hm=m=>`${p2(Math.floor(m/60))}:${p2(m%60)}`;
+  rows.forEach((r,i)=>{r.gr=R()<.64?'SD':'SD-1.5';r.tec=NOMES[ri(0,27)];r.tipo=i%11===5&&i<209?'Requisição':'Incidente';r.mot=MO[ri(0,3)];r.st=R()<.7?'Em atendimento':'Pendente'});
+  let fr=fora;AN.forEach((a,i)=>{a.va=ri(-24,31)/100;a.me=a.t/(1+a.va);a.fo=i===9?fr:Math.min(fr,ri(0,2));fr-=a.fo;
+    const on=HR.filter((h,k)=>a.h[k]),h0=on[0],h1=on[on.length-1];a.p=h0*60+ri(2,40);a.u=h1*60+(h1===14?ri(3,18):ri(35,58));a.ho=on.length;a.pa=860-a.u;a.uh=a.h[7]+Math.floor(a.h[6]*.6)});
+  const div=(n,tot,q)=>{const w=n.map((_,i)=>Math.pow(q,i)*(.92+R()*.16)),s=sum(w);return n.map((x,i)=>[x,Math.round(tot*w[i]/s)]).sort((x,y)=>y[1]-x[1])};
+  const AM=div(NOMES.slice(2,22),mes*.9,.945),CM=div(['PDV › Mensagem de erro','Balcão › Cupom não imprime','PDV › Lentidão na aplicação','PDV › Cadastro','Impressora térmica › Não imprime','Retire na loja › Conferência do pedido','Pinpad › Não liga','Multifuncional › Não imprime','Balcão › Busca de produtos','PDV › Não finaliza venda','Computador › Lentidão','Multifuncional › Não digitaliza','Rede › Sem conexão','Pinpad › Mensagem de erro','Gaveta › Não abre'],mes*.78,.89);
+  return{rows,FX,VQ,CT,HR,AN,AM,CM,hoje,fora,dias,mes,foraM,tp,dt,hm};})();
 const mgC={az:'#1CABF0',lj:'#F07D2D',am:'#FFC53D',vd:'#3CCB72',vm:'#FF5F66',sv:'#93A3BB'};
 const mgCol=(L,c)=>{const mx=Math.max(...L.map(x=>x[1]))||1;return`<div class="mc1">${L.map(([n,v],i)=>`<div><b>${fmt(v)}</b><i style="--h:${Math.max(.02,v/mx).toFixed(3)};background:${typeof c==='function'?c(i):c}"></i><span>${n}</span></div>`).join('')}</div>`};
 const mgBar=(L,c,f=fmt,mx0)=>{const mx=mx0||Math.max(...L.map(x=>x[1]))||1;return`<div class="mb1">${L.map(([n,v])=>`<span>${n}</span><div><i style="width:${Math.max(1,v/mx*84)}%;background:${typeof c==='function'?c(v):c}"></i><b>${f(v)}</b></div>`).join('')}</div>`};
@@ -935,25 +941,41 @@ const mgB=(t,b,cls='')=>`<section class="${cls}"><h4>${t}</h4>${b}</section>`;
 const mgS=(t,s,c)=>`<div class="ms1" style="--c:${c}"><b>${t}</b><span>${s}</span></div>`;
 const mgP=(H,body)=>[{k:'hx',cls:'mg',x:0,y:0,w:1280,h:H,html:`<div class="mh1"><div class="lg" aria-hidden="true"><i></i><b>prestador</b><em>TI</em></div><div><b>MONITOR SERVICE DESK</b><span>Monitor de chamados e SLA, lido do GLPI</span></div><em>Rede de farmácias</em></div><div class="mf1"></div>
   <div class="mr1"><div class="on"><small>MONITOR</small><b>● NO AR</b><span>leitura automática</span></div><div><small>ÚLTIMA LEITURA</small><b>14:20</b><span>18/11/2026</span></div><div><small>PRÓXIMA LEITURA</small><b>14:35</b><span>a última levou 11 min</span></div><div class="ct"><small>CONTADOR</small><b>faltam 6 min</b><i></i></div></div>${body}`}];
+const mgL=(t,s,c,head,rows)=>mgP(960,mgS(t,s,c)+`<section class="w"><div class="mt1 ls1"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`);
 const repM={id:'m',name:'Monitor GLPI',f:{},pages:[
  {n:'Fila agora',bg:'w',H:960,v:c=>{const F=c.sel('mfila'),R=MG.rows,q=s=>R.filter(r=>r.sit===s).length;
    const L=(F?R.filter(r=>r.sit===F):R.filter(r=>r.m>0&&r.sit!=='Pendentes')).slice().sort((a,b)=>F==='Já vencidos'?b.m-a.m:a.m-b.m).slice(0,10);
    const al=r=>r.sit==='Já vencidos'?['VENCIDO','vm']:r.sit==='Pendentes'?['PAUSADO','sv']:r.m<=120?['URGENTE','lj']:r.m<=360?['ATENÇÃO','am']:['No prazo','vd'];
    const k=(t,s,sub,cor)=>mgK(t,q(s),sub,cor,s,F===s);
    return mgP(960,mgS('FILA AGORA','Todos os chamados abertos no SD e SD-1.5 neste momento. Clique num cartão para filtrar a lista.',mgC.az)+
-    `<div class="mg6">${mgK('TOTAL NA FILA',R.length,'19 são requisições',mgC.az)}${k('VENCEM EM ATÉ 2H','Vencem em até 2h','ver lista ›',mgC.lj)}${k('VENCEM DE 2H A 6H','Vencem de 2h a 6h','ver lista ›',mgC.am)}${k('VENCEM DEPOIS DE 6H','Vencem depois de 6h','ver lista ›',mgC.vd)}${k('JÁ VENCIDOS','Já vencidos','6 hoje · 8 ontem · 7 antes ›',mgC.vm)}${k('PENDENTES','Pendentes','SLA pausado · ver lista ›',mgC.sv)}</div>`+
+    `<div class="mg6">${mgK('TOTAL NA FILA',R.length,`${R.filter(r=>r.tipo==='Requisição').length} são requisições`,mgC.az)}${k('VENCEM EM ATÉ 2H','Vencem em até 2h','ver lista ›',mgC.lj)}${k('VENCEM DE 2H A 6H','Vencem de 2h a 6h','ver lista ›',mgC.am)}${k('VENCEM DEPOIS DE 6H','Vencem depois de 6h','ver lista ›',mgC.vd)}${k('JÁ VENCIDOS','Já vencidos','6 hoje · 8 ontem · 7 antes ›',mgC.vm)}${k('PENDENTES','Pendentes','SLA pausado · ver lista ›',mgC.sv)}</div>`+
     `<div class="mg3">${mgB('Vão vencer: quanto tempo falta',mgCol(MG.FX.map(x=>[x[0],x[1]]),i=>i<2?mgC.lj:i<4?mgC.am:mgC.vd))}${mgB('Já vencidos: quando o prazo venceu',mgCol(MG.VQ.map(x=>[x[0],x[1]]),mgC.vm))}${mgB('Fila por categoria',mgBar(MG.CT.map(([n])=>[n,R.filter(r=>r.cat===n).length]).sort((a,b)=>b[1]-a[1]),mgC.az))}</div>`+
     mgB(F?`${esc(F)}: 10 primeiros`:'Os 10 próximos a vencer',`<div class="mt1"><table><thead><tr>${['Alerta','Chamado',F==='Já vencidos'?'Vencido há':'Vence em','Prazo','Aberto em','Prioridade','Loja','Categoria'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${L.map(r=>{const [a,cl]=al(r);return`<tr><td><em class="${cl}">${a}</em></td><td class="id">${r.id}</td><td><b>${MG.tp(r.m)}</b></td><td>${MG.dt(r.m)}</td><td>${r.ab}</td><td>${r.prio}</td><td>${r.loja}</td><td>${r.cat} › ${r.sub}</td></tr>`}).join('')}</tbody></table></div>`,'w'));}},
- {n:'Hoje',bg:'w',H:960,v:c=>{const A=MG.AN,sla=(MG.hoje-MG.fora)/MG.hoje,mx=Math.max(...A.flatMap(a=>a.h)),vh=MG.rows.filter(r=>r.m>0&&r.m<=579&&r.sit!=='Pendentes').length;
-   return mgP(960,mgS('HOJE · 18/11','Só o que aconteceu em 18/11/2026, da meia-noite até as 14:20',mgC.lj)+
+ {n:'Hoje',bg:'w',v:c=>{const A=MG.AN,sla=(MG.hoje-MG.fora)/MG.hoje,vh=MG.rows.filter(r=>r.m>0&&r.m<=579&&r.sit!=='Pendentes').length;
+   return mgP(720,mgS('HOJE · 18/11','Só o que aconteceu em 18/11/2026, da meia-noite até as 14:20',mgC.lj)+
     `<div class="mg6">${mgK('ENTRARAM HOJE',171,'todos da busca',mgC.az)}${mgK('SOLUCIONADOS HOJE',MG.hoje,`${A.length} analistas`,mgC.az)}${mgK('DENTRO DO SLA',MG.hoje-MG.fora,'dos solucionados hoje',mgC.vd)}${mgK('FORA DO SLA',MG.fora,'dos solucionados hoje',mgC.vm)}${mgK('SLA DE HOJE',pc(sla,1),'meta 90%',mgC.vd)}${mgK('AINDA VENCEM HOJE',vh,'abertos, até 23:59',mgC.lj)}</div>`+
-    `<div class="mg2">${mgB('Solucionados hoje por analista',mgBar(A.map(a=>[a.n,a.t]),mgC.az))}${mgB('Solucionados hoje por hora',mgCol(MG.HR.map((h,i)=>[`${String(h).padStart(2,'0')}h`,sum(A.map(a=>a.h[i]))]),mgC.az))}</div>`+
-    mgB('Mapa de calor: solucionados por analista e hora',`<div class="mt1 hm1"><table><thead><tr><th>Analista</th>${MG.HR.map(h=>`<th>${String(h).padStart(2,'0')}h</th>`).join('')}<th>Total</th></tr></thead><tbody>${A.map(a=>`<tr><td>${a.n}</td>${a.h.map(v=>`<td style="background:rgba(28,171,240,${v?(.14+.78*v/mx).toFixed(2):0});color:${v/mx>.6?'#06131d':'#EEF2F8'}">${v||''}</td>`).join('')}<td><b>${a.t}</b></td></tr>`).join('')}</tbody></table></div>`,'w'));}},
+    `<div class="mg3">${mgB('Solucionados hoje por analista',mgBar(A.map(a=>[a.n,a.t]),mgC.az))}${mgB('Tempo sem fechar chamado (h:min)',mgBar(A.map(a=>[a.n,a.pa]),mgC.lj,MG.hm))}${mgB('Solucionados hoje por hora',mgCol(MG.HR.map((h,i)=>[`${String(h).padStart(2,'0')}h`,sum(A.map(a=>a.h[i]))]),mgC.az))}</div>`);}},
  {n:'Novembro',bg:'w',v:c=>{const g=v=>v>=.9?mgC.az:mgC.lj,f1=v=>pc(v,1);
    return mgP(720,mgS('NOVEMBRO · 01 A 18/11','Acumulado do mês. Solucionados contam pela data de solução.',mgC.vd)+
     `<div class="mg6">${mgK('ENTRARAM NO MÊS',fmt(MG.mes+133),'todos da busca',mgC.az)}${mgK('SOLUCIONADOS NO MÊS',fmt(MG.mes),'SD e SD-1.5',mgC.az)}${mgK('DENTRO DO SLA',fmt(MG.mes-MG.foraM),'dos solucionados no mês',mgC.vd)}${mgK('FORA DO SLA',fmt(MG.foraM),'dos solucionados no mês',mgC.vm)}${mgK('SLA DO MÊS',f1((MG.mes-MG.foraM)/MG.mes),'meta 90%',mgC.vd)}${mgK('MÉDIA POR DIA',fmt(Math.round(MG.mes/18)),'solucionados por dia',mgC.az)}</div>`+
     `<div class="mg2">${mgB('SLA por grupo (azul = na meta de 90%)',mgBar([['SD',.951],['SD-1.5',.918]],g,f1,1))}${mgB('SLA por prioridade (azul = na meta de 90%)',mgBar([['Crítica',.884],['Alta',.907],['Média',.943],['Baixa',.962]],g,f1,1))}</div>`+
-    mgB('Solucionados por dia do mês',mgCol(MG.dias,mgC.az),'w'));}}
+    mgB('Solucionados por dia do mês',mgCol(MG.dias,mgC.az),'w'));}},
+ {n:'Vão vencer',bg:'w',H:960,v:()=>{const L=MG.rows.filter(r=>r.m>0&&r.sit!=='Pendentes').sort((a,b)=>a.m-b.m);
+   return mgL('VÃO VENCER',`${L.length} chamados com o prazo correndo. Os 24 mais urgentes, do que vence antes para o que vence depois.`,mgC.lj,['Alerta','Chamado','Vence em','Prazo','Aberto em','Prioridade','Grupo','Loja','Categoria','Técnico','Tipo'],
+    L.slice(0,24).map(r=>[r.m<=120?'<em class="lj">URGENTE</em>':'<em class="am">ATENÇÃO</em>',`<u>${r.id}</u>`,`<b>${MG.tp(r.m)}</b>`,MG.dt(r.m),r.ab,r.prio,r.gr,r.loja,`${r.cat} › ${r.sub}`,r.tec,r.tipo]));}},
+ {n:'Vencidos',bg:'w',H:960,v:()=>{const L=MG.rows.filter(r=>r.sit==='Já vencidos').sort((a,b)=>b.m-a.m);
+   return mgL('VENCIDOS',`${L.length} chamados que estouraram o SLA e continuam abertos.`,mgC.vm,['Venceu','Chamado','Vencido há','Prazo','Aberto em','Status','Prioridade','Grupo','Loja','Categoria','Técnico'],
+    L.map(r=>[`<strong>${r.fx}</strong>`,`<u>${r.id}</u>`,`<b>${MG.tp(r.m)}</b>`,MG.dt(r.m),r.ab,r.st,r.prio,r.gr,r.loja,`${r.cat} › ${r.sub}`,r.tec]));}},
+ {n:'Pendentes',bg:'w',H:960,v:()=>{const L=MG.rows.filter(r=>r.sit==='Pendentes').sort((a,b)=>a.m-b.m);
+   return mgL('PENDENTES',`${L.length} chamados com o SLA pausado, aguardando algo. Os 24 primeiros.`,mgC.sv,['Motivo da pendência','Chamado','Prazo','Aberto em','Prioridade','Grupo','Loja','Categoria','Técnico','Tipo'],
+    L.slice(0,24).map(r=>[`<b>${r.mot}</b>`,`<u>${r.id}</u>`,MG.dt(r.m),r.ab,r.prio,r.gr,r.loja,`${r.cat} › ${r.sub}`,r.tec,r.tipo]));}},
+ {n:'Produtividade hoje',bg:'w',v:()=>{const A=MG.AN,mx=Math.max(...A.flatMap(a=>a.h)),cp=v=>v<60?mgC.vd:v<120?mgC.am:mgC.lj;
+   return mgP(720,mgS('PRODUTIVIDADE DE HOJE',`${MG.hoje} solucionados da meia-noite até as 14:20 · ${A.length} analistas fecharam chamado`,mgC.az)+
+    mgB('Ritmo do dia e solucionados por hora',`<div class="mt1 hm1"><table><thead><tr>${['Analista','Solucio-<br>nados','Média<br>própria','Variação','Fora do<br>SLA','Primeiro','Último','Horas com<br>fechamento','Por<br>hora','Última<br>hora','Sem fechar<br>há'].map(h=>`<th>${h}</th>`).join('')}${MG.HR.map(h=>`<th>${String(h).padStart(2,'0')}h</th>`).join('')}</tr></thead><tbody>${A.map(a=>`<tr><td><b>${a.n}</b></td><td><b style="color:${mgC.az}">${a.t}</b></td><td>${dec(a.me)}</td><td><b style="color:${a.va>=0?mgC.vd:mgC.vm}">${a.va>=0?'▲':'▼'} ${Math.abs(Math.round(a.va*100))}%</b></td><td style="color:${a.fo?mgC.vm:mgC.sv}">${a.fo}</td><td>${MG.hm(a.p)}</td><td>${MG.hm(a.u)}</td><td>${a.ho}</td><td>${dec(a.t/a.ho)}</td><td>${a.uh}</td><td><b style="color:${cp(a.pa)}">${MG.tp(a.pa)}</b></td>${a.h.map(v=>`<td style="background:rgba(28,171,240,${v?(.14+.78*v/mx).toFixed(2):0});color:${v/mx>.6?'#06131d':'#EEF2F8'}">${v||''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`,'w')+
+    `<p class="mn1">Variação: hoje contra a média da própria pessoa até este horário. Sem fechar há: verde até 1h, amarelo até 2h, laranja acima. Não desconta almoço nem pausa.</p>`);}},
+ {n:'Produtividade do mês',bg:'w',H:960,v:()=>mgP(960,mgS('PRODUTIVIDADE DO MÊS',`${fmt(MG.mes)} solucionados do SD e SD-1.5, de 01 a 18/11`,mgC.vd)+
+    mgB('Solucionados por dia',mgCol(MG.dias,mgC.az),'w0')+
+    `<div class="mg2 g2b">${mgB('Solucionados por analista (20 maiores)',mgBar(MG.AM,mgC.az))}${mgB('Solucionados por categoria (15 maiores)',mgBar(MG.CM,mgC.lj))}</div>`)}
 ]};
 
 /* ---------- motor de renderização ---------- */
