@@ -908,6 +908,54 @@ const bookZ={id:'z',name:'Rede de food service',cli:'Rede de food service',book:
     hx(24,170,404,520,col(0),'pn'),hx(438,170,404,520,col(1),'pn'),hx(852,170,404,520,col(2),'pn')];}}
 ]};
 
+/* ===== Monitor GLPI: painel escuro de fila e SLA (dados fictícios, gerados por semente) ===== */
+const MG=(()=>{let s=39071;const R=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},ri=(a,b)=>a+Math.floor(R()*(b-a+1));
+  const pk=a=>{let r=R()*sum(a.map(x=>x[1]));for(const x of a)if((r-=x[1])<0)return x[0];return a[0][0]};
+  const NOW=new Date(2026,10,18,14,20),p2=n=>String(n).padStart(2,'0'),dt=m=>{const d=new Date(NOW.getTime()+m*6e4);return`${p2(d.getDate())}/${p2(d.getMonth()+1)} ${p2(d.getHours())}:${p2(d.getMinutes())}`};
+  const FX=[['até 1h',7,6,60],['1h a 2h',10,61,120],['2h a 4h',22,121,240],['4h a 6h',21,241,360],['6h a 12h',41,361,720],['12h a 24h',38,721,1440],['mais de 24h',17,1441,2600]];
+  const VQ=[['Hoje',6,-820,-10],['Ontem',8,-2250,-880],['2 dias',4,-3600,-2320],['3 dias ou mais',3,-8200,-5300]];
+  const CT=[['PDV',30],['Balcão',19],['Impressora térmica',13],['Retire na loja',10],['Pinpad',9],['Multifuncional',7],['Computador',6],['Rede',4]];
+  const SB={'PDV':['Mensagem de erro','Lentidão na aplicação','Não finaliza venda'],'Balcão':['Cupom não imprime','Busca de produtos'],'Impressora térmica':['Não imprime','Desconfigurada'],'Retire na loja':['Conferência do pedido'],'Pinpad':['Não liga','Mensagem de erro'],'Multifuncional':['Não digitaliza','Não imprime'],'Computador':['Lentidão','Não liga'],'Rede':['Sem conexão']};
+  const LJ=['Centro','Shopping Norte','Rodoviária','Av. Principal','Praça Central','Bairro Alto','Terminal','Orla','Estação','Via Expressa'];
+  const rows=[];const add=(sit,fx,m)=>{const c=pk(CT);rows.push({sit,fx,m,id:String(7300000+rows.length*37+ri(0,30)),cat:c,sub:SB[c][ri(0,SB[c].length-1)],loja:`Loja ${ri(105,598)} · ${LJ[ri(0,9)]}`,prio:pk([['Crítica',3],['Alta',14],['Média',56],['Baixa',27]]),ab:dt(Math.min(m,0)-ri(90,1500))})};
+  FX.forEach(([n,q,a,b],i)=>{for(let k=0;k<q;k++)add(i<2?'Vencem em até 2h':i<4?'Vencem de 2h a 6h':'Vencem depois de 6h',n,ri(a,b))});
+  VQ.forEach(([n,q,a,b])=>{for(let k=0;k<q;k++)add('Já vencidos',n,ri(a,b))});
+  for(let k=0;k<37;k++)add('Pendentes','',ri(300,4000));
+  const HR=[7,8,9,10,11,12,13,14],AN=[2,17,5,22,10,14,7,19,12,25].map((i,j)=>({n:NOMES[i],h:HR.map(h=>Math.max(0,Math.round((h===12?.8:h===14?1.1:2.9)*(1.25-j*.075)*(.45+R()*1.1))))}));
+  AN.forEach(a=>a.t=sum(a.h));AN.sort((a,b)=>b.t-a.t);
+  const hoje=sum(AN.map(a=>a.t)),fora=Math.round(hoje*.055);
+  const dias=Array.from({length:18},(_,i)=>{const w=new Date(2026,10,i+1).getDay();return[String(i+1),i===17?hoje:w===0||w===6?ri(68,104):ri(214,292)]}),mes=sum(dias.map(d=>d[1])),foraM=Math.round(mes*.061);
+  const tp=m=>{m=Math.abs(m);return m>=1440?`${Math.floor(m/1440)}d ${Math.floor(m%1440/60)}h`:m>=60?`${Math.floor(m/60)}h ${p2(m%60)}min`:`${m} min`};
+  return{rows,FX,VQ,CT,HR,AN,hoje,fora,dias,mes,foraM,tp,dt};})();
+const mgC={az:'#1CABF0',lj:'#F07D2D',am:'#FFC53D',vd:'#3CCB72',vm:'#FF5F66',sv:'#93A3BB'};
+const mgCol=(L,c)=>{const mx=Math.max(...L.map(x=>x[1]))||1;return`<div class="mc1">${L.map(([n,v],i)=>`<div><b>${fmt(v)}</b><i style="--h:${Math.max(.02,v/mx).toFixed(3)};background:${typeof c==='function'?c(i):c}"></i><span>${n}</span></div>`).join('')}</div>`};
+const mgBar=(L,c,f=fmt,mx0)=>{const mx=mx0||Math.max(...L.map(x=>x[1]))||1;return`<div class="mb1">${L.map(([n,v])=>`<span>${n}</span><div><i style="width:${Math.max(1,v/mx*84)}%;background:${typeof c==='function'?c(v):c}"></i><b>${f(v)}</b></div>`).join('')}</div>`};
+const mgK=(t,v,s,c,val,on)=>val?`<button type="button" class="mk1" style="--c:${c}" data-dim="mfila" data-val="${val}" aria-pressed="${on}"><small>${t}</small><b>${v}</b><span>${s}</span></button>`:`<div class="mk1" style="--c:${c}"><small>${t}</small><b>${v}</b><span>${s}</span></div>`;
+const mgB=(t,b,cls='')=>`<section class="${cls}"><h4>${t}</h4>${b}</section>`;
+const mgS=(t,s,c)=>`<div class="ms1" style="--c:${c}"><b>${t}</b><span>${s}</span></div>`;
+const mgP=(H,body)=>[{k:'hx',cls:'mg',x:0,y:0,w:1280,h:H,html:`<div class="mh1"><div class="lg" aria-hidden="true"><i></i><b>prestador</b><em>TI</em></div><div><b>MONITOR SERVICE DESK</b><span>Monitor de chamados e SLA, lido do GLPI</span></div><em>Rede de farmácias</em></div><div class="mf1"></div>
+  <div class="mr1"><div class="on"><small>MONITOR</small><b>● NO AR</b><span>leitura automática</span></div><div><small>ÚLTIMA LEITURA</small><b>14:20</b><span>18/11/2026</span></div><div><small>PRÓXIMA LEITURA</small><b>14:35</b><span>a última levou 11 min</span></div><div class="ct"><small>CONTADOR</small><b>faltam 6 min</b><i></i></div></div>${body}`}];
+const repM={id:'m',name:'Monitor GLPI',f:{},pages:[
+ {n:'Fila agora',bg:'w',H:960,v:c=>{const F=c.sel('mfila'),R=MG.rows,q=s=>R.filter(r=>r.sit===s).length;
+   const L=(F?R.filter(r=>r.sit===F):R.filter(r=>r.m>0&&r.sit!=='Pendentes')).slice().sort((a,b)=>F==='Já vencidos'?b.m-a.m:a.m-b.m).slice(0,10);
+   const al=r=>r.sit==='Já vencidos'?['VENCIDO','vm']:r.sit==='Pendentes'?['PAUSADO','sv']:r.m<=120?['URGENTE','lj']:r.m<=360?['ATENÇÃO','am']:['No prazo','vd'];
+   const k=(t,s,sub,cor)=>mgK(t,q(s),sub,cor,s,F===s);
+   return mgP(960,mgS('FILA AGORA','Todos os chamados abertos no SD e SD-1.5 neste momento. Clique num cartão para filtrar a lista.',mgC.az)+
+    `<div class="mg6">${mgK('TOTAL NA FILA',R.length,'19 são requisições',mgC.az)}${k('VENCEM EM ATÉ 2H','Vencem em até 2h','ver lista ›',mgC.lj)}${k('VENCEM DE 2H A 6H','Vencem de 2h a 6h','ver lista ›',mgC.am)}${k('VENCEM DEPOIS DE 6H','Vencem depois de 6h','ver lista ›',mgC.vd)}${k('JÁ VENCIDOS','Já vencidos','6 hoje · 8 ontem · 7 antes ›',mgC.vm)}${k('PENDENTES','Pendentes','SLA pausado · ver lista ›',mgC.sv)}</div>`+
+    `<div class="mg3">${mgB('Vão vencer: quanto tempo falta',mgCol(MG.FX.map(x=>[x[0],x[1]]),i=>i<2?mgC.lj:i<4?mgC.am:mgC.vd))}${mgB('Já vencidos: quando o prazo venceu',mgCol(MG.VQ.map(x=>[x[0],x[1]]),mgC.vm))}${mgB('Fila por categoria',mgBar(MG.CT.map(([n])=>[n,R.filter(r=>r.cat===n).length]).sort((a,b)=>b[1]-a[1]),mgC.az))}</div>`+
+    mgB(F?`${esc(F)}: 10 primeiros`:'Os 10 próximos a vencer',`<div class="mt1"><table><thead><tr>${['Alerta','Chamado',F==='Já vencidos'?'Vencido há':'Vence em','Prazo','Aberto em','Prioridade','Loja','Categoria'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${L.map(r=>{const [a,cl]=al(r);return`<tr><td><em class="${cl}">${a}</em></td><td class="id">${r.id}</td><td><b>${MG.tp(r.m)}</b></td><td>${MG.dt(r.m)}</td><td>${r.ab}</td><td>${r.prio}</td><td>${r.loja}</td><td>${r.cat} › ${r.sub}</td></tr>`}).join('')}</tbody></table></div>`,'w'));}},
+ {n:'Hoje',bg:'w',H:960,v:c=>{const A=MG.AN,sla=(MG.hoje-MG.fora)/MG.hoje,mx=Math.max(...A.flatMap(a=>a.h)),vh=MG.rows.filter(r=>r.m>0&&r.m<=579&&r.sit!=='Pendentes').length;
+   return mgP(960,mgS('HOJE · 18/11','Só o que aconteceu em 18/11/2026, da meia-noite até as 14:20',mgC.lj)+
+    `<div class="mg6">${mgK('ENTRARAM HOJE',171,'todos da busca',mgC.az)}${mgK('SOLUCIONADOS HOJE',MG.hoje,`${A.length} analistas`,mgC.az)}${mgK('DENTRO DO SLA',MG.hoje-MG.fora,'dos solucionados hoje',mgC.vd)}${mgK('FORA DO SLA',MG.fora,'dos solucionados hoje',mgC.vm)}${mgK('SLA DE HOJE',pc(sla,1),'meta 90%',mgC.vd)}${mgK('AINDA VENCEM HOJE',vh,'abertos, até 23:59',mgC.lj)}</div>`+
+    `<div class="mg2">${mgB('Solucionados hoje por analista',mgBar(A.map(a=>[a.n,a.t]),mgC.az))}${mgB('Solucionados hoje por hora',mgCol(MG.HR.map((h,i)=>[`${String(h).padStart(2,'0')}h`,sum(A.map(a=>a.h[i]))]),mgC.az))}</div>`+
+    mgB('Mapa de calor: solucionados por analista e hora',`<div class="mt1 hm1"><table><thead><tr><th>Analista</th>${MG.HR.map(h=>`<th>${String(h).padStart(2,'0')}h</th>`).join('')}<th>Total</th></tr></thead><tbody>${A.map(a=>`<tr><td>${a.n}</td>${a.h.map(v=>`<td style="background:rgba(28,171,240,${v?(.14+.78*v/mx).toFixed(2):0});color:${v/mx>.6?'#06131d':'#EEF2F8'}">${v||''}</td>`).join('')}<td><b>${a.t}</b></td></tr>`).join('')}</tbody></table></div>`,'w'));}},
+ {n:'Novembro',bg:'w',v:c=>{const g=v=>v>=.9?mgC.az:mgC.lj,f1=v=>pc(v,1);
+   return mgP(720,mgS('NOVEMBRO · 01 A 18/11','Acumulado do mês. Solucionados contam pela data de solução.',mgC.vd)+
+    `<div class="mg6">${mgK('ENTRARAM NO MÊS',fmt(MG.mes+133),'todos da busca',mgC.az)}${mgK('SOLUCIONADOS NO MÊS',fmt(MG.mes),'SD e SD-1.5',mgC.az)}${mgK('DENTRO DO SLA',fmt(MG.mes-MG.foraM),'dos solucionados no mês',mgC.vd)}${mgK('FORA DO SLA',fmt(MG.foraM),'dos solucionados no mês',mgC.vm)}${mgK('SLA DO MÊS',f1((MG.mes-MG.foraM)/MG.mes),'meta 90%',mgC.vd)}${mgK('MÉDIA POR DIA',fmt(Math.round(MG.mes/18)),'solucionados por dia',mgC.az)}</div>`+
+    `<div class="mg2">${mgB('SLA por grupo (azul = na meta de 90%)',mgBar([['SD',.951],['SD-1.5',.918]],g,f1,1))}${mgB('SLA por prioridade (azul = na meta de 90%)',mgBar([['Crítica',.884],['Alta',.907],['Média',.943],['Baixa',.962]],g,f1,1))}</div>`+
+    mgB('Solucionados por dia do mês',mgCol(MG.dias,mgC.az),'w'));}}
+]};
+
 /* ---------- motor de renderização ---------- */
 function Viewer(root,reports,opts={}){
   let rep=reports[0],pg=0,charts=[],lastW=0,tid=0,PH=720;
@@ -988,7 +1036,7 @@ function Viewer(root,reports,opts={}){
 
 function start(){
   if(!window.echarts){document.querySelectorAll('.cv').forEach(c=>c.innerHTML='<p class="err">Não foi possível carregar a biblioteca de gráficos. Recarregue a página.</p>');return}
-  Viewer(document.getElementById('dash'),[repA,repB,repC]);
+  Viewer(document.getElementById('dash'),[repA,repB,repM,repC]);
   Viewer(document.getElementById('bookv'),[bookA,bookZ],{prev:document.getElementById('bprev'),next:document.getElementById('bnext'),count:document.getElementById('bcount')});
 }
 if(document.readyState==='complete')start();else window.addEventListener('load',start);
